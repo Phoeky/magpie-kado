@@ -41,6 +41,8 @@ test('config declares the provider with the default models and leaves a user con
   // Kado 自己跑内置 web_search，客户端的联网搜索原样交给它。
   assert.equal(provider.searches, true);
   assert.deepEqual(Object.keys(provider.models), [...DEFAULT_MODEL_IDS]);
+  assert.equal(provider.models.kado.searches, true);
+  assert.equal(provider.models['kado-overflow'].searches, true);
   assert.equal(provider.models.kado.limit.context, 1_048_576);
   assert.equal(provider.models.kado.limit.output, 16_384);
   assert.deepEqual(provider.models.kado.modalities.input, ['text']);
@@ -174,6 +176,9 @@ test('the models hook lists the account catalog and keeps the defaults', async (
 
   const models = await hooks.provider.models(provider, { auth: AUTH });
   assert.deepEqual(Object.keys(models).sort(), ['kado', 'kado-overflow', 'kado-pro']);
+  assert.equal(models.kado.searches, true);
+  assert.equal(models['kado-overflow'].searches, true);
+  assert.equal(models['kado-pro'].searches, undefined);
   assert.equal(models['kado-pro'].limit.context, 1_048_576);
   assert.equal(models['kado-pro'].capabilities.input.image, false);
   assert.equal(models['kado-pro'].capabilities.toolcall, true);

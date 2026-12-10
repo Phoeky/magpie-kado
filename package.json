@@ -1,6 +1,6 @@
 {
   "name": "magpie-kado",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Kado (api.kado.so) for Magpie: each safety_identifier has a 2,000,000 token daily limit; the plugin switches to a new one automatically when it runs out",
   "type": "module",
   "main": "./lib/magpie.js",
