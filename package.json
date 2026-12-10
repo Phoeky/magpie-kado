@@ -1,6 +1,6 @@
 {
   "name": "magpie-kado",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Kado (api.kado.so) provider for Magpie: API key sign-in, live model catalog, and automatic safety_identifier rotation on HTTP 429",
   "type": "module",
   "main": "./lib/magpie.js",

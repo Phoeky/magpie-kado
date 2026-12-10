@@ -37,6 +37,7 @@ test('config declares the provider with the default models and leaves a user con
   assert.equal(provider.name, 'Kado');
   assert.equal(provider.npm, '@ai-sdk/openai-compatible');
   assert.equal(provider.api, DEFAULT_BASE_URL);
+  assert.equal(provider.website, 'https://kado.so');
   assert.deepEqual(Object.keys(provider.models), [...DEFAULT_MODEL_IDS]);
   assert.equal(provider.models.kado.limit.context, 1_048_576);
   assert.equal(provider.models.kado.limit.output, 16_384);
@@ -226,6 +227,45 @@ test('usage reports the rule without claiming a share is used', async () => {
   assert.match(usage.windows[0].display, /2,000,000/);
   assert.match(usage.windows[0].resetsAt, /T00:00:00\.000Z$/);
   assert.equal(usage.signIn, undefined);
+});
+
+test('the key field points at the page where a key is issued', async () => {
+  const hooks = await plugin.server();
+  const [method] = hooks.auth.methods;
+  assert.equal(method.type, 'api');
+  assert.match(method.placeholder, /kado\.so\/sign-up/);
+});
+
+test('the card offers a Get-an-API-key button that opens the sign-up page', async () => {
+  const hooks = createPlugin({
+    fetchImpl: async () => Response.json({ data: [{ id: 'kado' }] }),
+    magpie: { cardActions: true },
+  });
+  const usage = await hooks.auth.usage(async () => AUTH, { api: DEFAULT_BASE_URL });
+
+  assert.deepEqual(usage.actions, [{ id: 'get-key', label: 'Get an API key', labels: { zh: '获取 API Key' } }]);
+  // Magpie 只接受 https:// 的地址。
+  assert.deepEqual(await hooks.auth.action(async () => AUTH, {}, { id: 'get-key' }), { url: 'https://kado.so/sign-up' });
+  await assert.rejects(() => hooks.auth.action(async () => AUTH, {}, { id: 'other' }), /没有/);
+});
+
+test('a magpie without card actions gets no button', async () => {
+  // OpenCode 与老版本 Magpie：没有 magpie 输入，不该声明按钮。
+  for (const magpie of [undefined, { cardActions: false }]) {
+    const hooks = createPlugin({ fetchImpl: async () => Response.json({ data: [{ id: 'kado' }] }), magpie });
+    const usage = await hooks.auth.usage(async () => AUTH, { api: DEFAULT_BASE_URL });
+    assert.equal(usage.actions, undefined);
+  }
+});
+
+test('the plugin passes magpie input through to the hooks', async () => {
+  // server() 的入参就是 Magpie 交给插件的 input；这里只验证 magpie 字段被读到，
+  // 不发真实请求：模型钩子拿不到 Key 时原样返回，不会去问 Kado。
+  const hooks = await plugin.server({ magpie: { cardActions: true } });
+  const usage = await hooks.auth.usage(async () => ({ type: 'oauth' }), { api: DEFAULT_BASE_URL });
+  // 没有 Key 时 usage 提前返回，不带按钮；按钮只随读数一起给出。
+  assert.deepEqual(usage, { windows: [] });
+  assert.equal(typeof hooks.auth.action, 'function');
 });
 
 test('usage says how often the identifier was rotated today', async () => {

@@ -25,6 +25,16 @@ magpie provider test kado kado
 
 登录后，在 Magpie 的供应商页面选择 `kado/kado` 测试，或在 Agent 里选中该模型并发送一条消息。
 
+### 哪里申请 Key
+
+| 位置 | 内容 |
+| --- | --- |
+| 供应商卡片 | 官网链接 [kado.so](https://kado.so) |
+| 用量卡片 | **Get an API key / 获取 API Key** 按钮，点击在浏览器打开 [kado.so/sign-up](https://kado.so/sign-up) |
+| 密钥输入框 | 提示里写着申请地址（纯文字，不可点击） |
+
+Magpie 的登录对话框由 Magpie 自己绘制，插件只能给到标题与提示文字，**输入框旁没有可放链接的字段**；可点击的入口是上表前两处。
+
 ## 功能特性
 
 | 特性 | 说明 |
@@ -33,7 +43,7 @@ magpie provider test kado kado
 | **safety_identifier** | 自动注入稳定的非 PII 标识符（SHA-256，64 位十六进制），按账号派生 |
 | **429 自动恢复** | 限流时自动轮换标识符并重试当前请求，最多 2 次 |
 | **实时模型目录** | 用账号的 Key 同步 `/v1/models`，与默认声明合并 |
-| **用量卡片** | 说明每日额度规则与重置时间，并显示今日已轮换次数 |
+| **用量卡片** | 说明每日额度规则与重置时间，显示今日已轮换次数，并带「获取 API Key」按钮 |
 | **思考档位** | `off` / `minimal` / `low` / `medium` / `high` / `xhigh` / `max` 共 7 档 |
 | **代理** | 走 Magpie 为该供应商或账号设置的代理，插件无需自己探测 |
 
