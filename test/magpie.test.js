@@ -38,6 +38,8 @@ test('config declares the provider with the default models and leaves a user con
   assert.equal(provider.npm, '@ai-sdk/openai-compatible');
   assert.equal(provider.api, DEFAULT_BASE_URL);
   assert.equal(provider.website, 'https://kado.so');
+  // Kado 自己跑内置 web_search，客户端的联网搜索原样交给它。
+  assert.equal(provider.searches, true);
   assert.deepEqual(Object.keys(provider.models), [...DEFAULT_MODEL_IDS]);
   assert.equal(provider.models.kado.limit.context, 1_048_576);
   assert.equal(provider.models.kado.limit.output, 16_384);
