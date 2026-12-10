@@ -278,7 +278,20 @@ test('usage says how often the identifier was rotated today', async () => {
   await loader.fetch(CHAT_URL, chatInit());
 
   const usage = await hooks.auth.usage(async () => AUTH, { api: DEFAULT_BASE_URL });
-  assert.match(usage.windows[0].display, /已轮换 2 次/);
+  assert.match(usage.windows[0].display, /今日已自动更换 2 次/);
+});
+
+test('the card describes the limit and the automatic switch, never a price', async () => {
+  const hooks = createPlugin({ fetchImpl: async () => Response.json({ data: [{ id: 'kado' }] }) });
+  const usage = await hooks.auth.usage(async () => AUTH, { api: DEFAULT_BASE_URL });
+
+  // 用量卡片上不出现「计费」「价格」这类会让人以为要付钱的字样。
+  const words = [usage.plan, usage.windows[0].name, usage.windows[0].display].join(' ');
+  assert.doesNotMatch(words, /计费|价格|付费|收费/);
+  // 但要说清限额多少、用完会怎样。
+  assert.match(usage.plan, /每个 safety_identifier 每日限额 2,000,000 token/);
+  assert.match(usage.plan, /额度用完自动更换 safety_identifier/);
+  assert.match(usage.windows[0].display, /每个 safety_identifier 限额 2,000,000 token/);
 });
 
 test('an unreachable vendor is reported, not thrown', async () => {

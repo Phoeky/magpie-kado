@@ -1,7 +1,7 @@
 {
   "name": "magpie-kado",
-  "version": "0.1.1",
-  "description": "Kado (api.kado.so) provider for Magpie: API key sign-in, live model catalog, and automatic safety_identifier rotation on HTTP 429",
+  "version": "0.1.2",
+  "description": "Kado (api.kado.so) for Magpie: each safety_identifier has a 2,000,000 token daily limit; the plugin switches to a new one automatically when it runs out",
   "type": "module",
   "main": "./lib/magpie.js",
   "exports": {
@@ -44,10 +44,9 @@
   "magpie": {
     "name": "Kado",
     "summary": {
-      "en": "Kado models with your API key, live catalog, and automatic safety_identifier rotation on 429",
-      "zh": "Kado 模型：API Key 登录、实时模型目录、429 时自动轮换 safety_identifier"
+      "en": "Each safety_identifier is limited to 2,000,000 tokens a day; the plugin switches to a new one automatically when it runs out",
+      "zh": "每个 safety_identifier 每日限额 2,000,000 token，额度用完插件自动更换 safety_identifier"
     },
-    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgdmlld0JveD0iMCAwIDM2IDM2Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ia2Fkby1hY2NlbnQiIHgxPSI4IiB5MT0iOCIgeDI9IjI4IiB5Mj0iMjgiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzJjN2JlNSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxYjRmOWMiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHg9IjkiIHk9IjgiIHdpZHRoPSI0LjIiIGhlaWdodD0iMjAiIHJ4PSIyLjEiIGZpbGw9InVybCgja2Fkby1hY2NlbnQpIi8+CiAgPHBhdGggZD0iTTE1LjQgMTggTDI0LjYgOS4zIEEyLjEgMi4xIDAgMCAxIDI3LjUgMTIuMyBMMjAuOCAxOCBMMjcuNSAyMy43IEEyLjEgMi4xIDAgMCAxIDI0LjYgMjYuNyBaIiBmaWxsPSIjMWU4YTdhIi8+Cjwvc3ZnPgo=",
-    "maxConcurrency": 4
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgdmlld0JveD0iMCAwIDM2IDM2Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ia2Fkby1hY2NlbnQiIHgxPSI4IiB5MT0iOCIgeDI9IjI4IiB5Mj0iMjgiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzJjN2JlNSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxYjRmOWMiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHg9IjkiIHk9IjgiIHdpZHRoPSI0LjIiIGhlaWdodD0iMjAiIHJ4PSIyLjEiIGZpbGw9InVybCgja2Fkby1hY2NlbnQpIi8+CiAgPHBhdGggZD0iTTE1LjQgMTggTDI0LjYgOS4zIEEyLjEgMi4xIDAgMCAxIDI3LjUgMTIuMyBMMjAuOCAxOCBMMjcuNSAyMy43IEEyLjEgMi4xIDAgMCAxIDI0LjYgMjYuNyBaIiBmaWxsPSIjMWU4YTdhIi8+Cjwvc3ZnPgo="
   }
 }

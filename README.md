@@ -9,7 +9,7 @@
 
 </div>
 
-> 供应商 ID 是 `kado`，模型是 `kado/kado` 与 `kado/kado-overflow`。API Key 登录，模型目录实时同步，遇到 HTTP 429 自动轮换 `safety_identifier` 重试。
+> 每个 `safety_identifier` 每日限额 2,000,000 token，**额度用完插件自动更换 `safety_identifier`**，无需手动操作。供应商 ID 是 `kado`，模型是 `kado/kado` 与 `kado/kado-overflow`，API Key 登录，模型目录实时同步。
 
 本项目移植自 [dsh-kado-connect](https://github.com/Phoeky/dsh-kado-connect)（DeepSeek Harness 版），可独立运行。DSH 版里的「设置 → Kado」页面、凭据存储与代理探测，在 Magpie 里由 Magpie 自己承担（登录、供应商页、账号路由、每账号代理），插件只保留 Kado 特有的部分。
 
@@ -43,22 +43,22 @@ Magpie 的登录对话框由 Magpie 自己绘制，插件只能给到标题与�
 | **safety_identifier** | 自动注入稳定的非 PII 标识符（SHA-256，64 位十六进制），按账号派生 |
 | **429 自动恢复** | 限流时自动轮换标识符并重试当前请求，最多 2 次 |
 | **实时模型目录** | 用账号的 Key 同步 `/v1/models`，与默认声明合并 |
-| **用量卡片** | 说明每日额度规则与重置时间，显示今日已轮换次数，并带「获取 API Key」按钮 |
+| **用量卡片** | 写明每个标识符的限额与重置时间，显示今日已自动更换次数，并带「获取 API Key」按钮 |
 | **思考档位** | `off` / `minimal` / `low` / `medium` / `high` / `xhigh` / `max` 共 7 档 |
 | **代理** | 走 Magpie 为该供应商或账号设置的代理，插件无需自己探测 |
 
-## 限流与 429 自愈
+## 限额与自动更换 safety_identifier
 
-实测 Kado 的限流是**按 `safety_identifier` 维度独立累计的每日公平使用额度**：
+实测 Kado 的限额是**按 `safety_identifier` 维度独立累计的每日额度**：
 
 | 项目 | 实测结果 |
 | --- | --- |
-| 额度 | 约 **2,000,000 计费 token / 标识符 / 天**（不含 prompt 缓存命中） |
+| 限额 | 每个 `safety_identifier` 每日 **2,000,000 token**（不含 prompt 缓存命中） |
 | 重置 | 每日 **UTC 00:00** |
-| 触发 | `HTTP 429`，`rate_limit_exceeded` |
-| 恢复 | 换新 `safety_identifier` 立即恢复，无需等待重置 |
+| 用完的表现 | `HTTP 429`，`rate_limit_exceeded` |
+| 恢复 | 插件自动换一个新的 `safety_identifier` 立即恢复，无需等待重置 |
 
-插件在 429 时自动轮换标识符并重试当前请求（最多 2 次，优先遵循 `Retry-After`，否则指数退避）。轮换值只保存在内存里：重启后回到稳定值；若该值当天已用尽，会自动再次轮换。
+插件在 429 时自动更换标识符并重试当前请求（最多 2 次，优先遵循 `Retry-After`，否则指数退避）。更换后的值只保存在内存里：重启后回到稳定值；若该值当天已用完，会自动再次更换。
 
 标识符按账号的 Key 派生（SHA-256），所以同一个 Key 在哪台机器上都得到同一个稳定值，而不同账号互不干扰。上游只会看到哈希，看不到 Key。
 
