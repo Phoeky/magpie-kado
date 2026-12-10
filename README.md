@@ -4,6 +4,7 @@
 
 **把 Kado（api.kado.so）的模型接入 [Magpie](https://usemagpie.ai)**
 
+[![npm version](https://img.shields.io/npm/v/magpie-kado?color=blue)](https://www.npmjs.com/package/magpie-kado)
 [![license](https://img.shields.io/npm/l/magpie-kado)](./LICENSE)
 
 </div>
@@ -14,15 +15,13 @@
 
 ## 安装
 
-从 GitHub 仓库安装（尚未发布到 npm）：
-
 ```sh
-magpie plugin add github:Phoeky/magpie-kado
+magpie plugin add magpie-kado
 magpie plugin login kado
 magpie provider test kado kado
 ```
 
-也可以在 Magpie 的「插件 → 添加插件」里填 `github:Phoeky/magpie-kado`，或把仓库克隆到本地后 `magpie plugin add ./magpie-kado`。
+也可以在 Magpie 的「插件 → 添加插件」里输入 `magpie-kado`，或从仓库安装 `github:Phoeky/magpie-kado`。
 
 登录后，在 Magpie 的供应商页面选择 `kado/kado` 测试，或在 Agent 里选中该模型并发送一条消息。
 
@@ -71,7 +70,7 @@ magpie provider test kado kado
 
 ```json
 {
-  "plugins": [{ "spec": "github:Phoeky/magpie-kado" }],
+  "plugins": [{ "spec": "magpie-kado@latest" }],
   "config": {
     "provider": {
       "kado": { "api": "https://your-proxy.example/v1" }
