@@ -1,0 +1,53 @@
+{
+  "name": "magpie-kado",
+  "version": "0.1.0",
+  "description": "Kado (api.kado.so) provider for Magpie: API key sign-in, live model catalog, and automatic safety_identifier rotation on HTTP 429",
+  "type": "module",
+  "main": "./lib/magpie.js",
+  "exports": {
+    ".": "./lib/magpie.js",
+    "./server": "./lib/magpie.js"
+  },
+  "files": [
+    "lib",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Phoeky/magpie-kado.git"
+  },
+  "homepage": "https://github.com/Phoeky/magpie-kado#readme",
+  "bugs": {
+    "url": "https://github.com/Phoeky/magpie-kado/issues"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "magpie",
+    "magpie-plugin",
+    "opencode",
+    "opencode-plugin",
+    "kado",
+    "model-provider",
+    "llm",
+    "openai-compatible"
+  ],
+  "license": "MIT",
+  "author": "Phoeky",
+  "magpie": {
+    "name": "Kado",
+    "summary": {
+      "en": "Kado models with your API key, live catalog, and automatic safety_identifier rotation on 429",
+      "zh": "Kado 模型：API Key 登录、实时模型目录、429 时自动轮换 safety_identifier"
+    },
+    "icon": "icon.svg",
+    "maxConcurrency": 4
+  }
+}

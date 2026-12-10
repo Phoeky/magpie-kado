@@ -1,0 +1,104 @@
+<div align="center">
+
+# magpie-kado
+
+**把 Kado（api.kado.so）的模型接入 [Magpie](https://usemagpie.ai)**
+
+[![license](https://img.shields.io/npm/l/magpie-kado)](./LICENSE)
+
+</div>
+
+> 供应商 ID 是 `kado`，模型是 `kado/kado` 与 `kado/kado-overflow`。API Key 登录，模型目录实时同步，遇到 HTTP 429 自动轮换 `safety_identifier` 重试。
+
+本项目移植自 [dsh-kado-connect](https://github.com/Phoeky/dsh-kado-connect)（DeepSeek Harness 版），可独立运行。DSH 版里的「设置 → Kado」页面、凭据存储与代理探测，在 Magpie 里由 Magpie 自己承担（登录、供应商页、账号路由、每账号代理），插件只保留 Kado 特有的部分。
+
+## 安装
+
+从 GitHub 仓库安装（尚未发布到 npm）：
+
+```sh
+magpie plugin add github:Phoeky/magpie-kado
+magpie plugin login kado
+magpie provider test kado kado
+```
+
+也可以在 Magpie 的「插件 → 添加插件」里填 `github:Phoeky/magpie-kado`，或把仓库克隆到本地后 `magpie plugin add ./magpie-kado`。
+
+登录后，在 Magpie 的供应商页面选择 `kado/kado` 测试，或在 Agent 里选中该模型并发送一条消息。
+
+## 功能特性
+
+| 特性 | 说明 |
+| --- | --- |
+| **API Key 登录** | 粘贴 `kado_live_…` 即可；可登录多个账号，由 Magpie 的路由策略选路 |
+| **safety_identifier** | 自动注入稳定的非 PII 标识符（SHA-256，64 位十六进制），按账号派生 |
+| **429 自动恢复** | 限流时自动轮换标识符并重试当前请求，最多 2 次 |
+| **实时模型目录** | 用账号的 Key 同步 `/v1/models`，与默认声明合并 |
+| **用量卡片** | 说明每日额度规则与重置时间，并显示今日已轮换次数 |
+| **思考档位** | `off` / `minimal` / `low` / `medium` / `high` / `xhigh` / `max` 共 7 档 |
+| **代理** | 走 Magpie 为该供应商或账号设置的代理，插件无需自己探测 |
+
+## 限流与 429 自愈
+
+实测 Kado 的限流是**按 `safety_identifier` 维度独立累计的每日公平使用额度**：
+
+| 项目 | 实测结果 |
+| --- | --- |
+| 额度 | 约 **2,000,000 计费 token / 标识符 / 天**（不含 prompt 缓存命中） |
+| 重置 | 每日 **UTC 00:00** |
+| 触发 | `HTTP 429`，`rate_limit_exceeded` |
+| 恢复 | 换新 `safety_identifier` 立即恢复，无需等待重置 |
+
+插件在 429 时自动轮换标识符并重试当前请求（最多 2 次，优先遵循 `Retry-After`，否则指数退避）。轮换值只保存在内存里：重启后回到稳定值；若该值当天已用尽，会自动再次轮换。
+
+标识符按账号的 Key 派生（SHA-256），所以同一个 Key 在哪台机器上都得到同一个稳定值，而不同账号互不干扰。上游只会看到哈希，看不到 Key。
+
+## 模型与能力
+
+| 项目 | 值 |
+| --- | --- |
+| 上下文窗口 | 1,048,576（1M，实测） |
+| 单次输出上限 | 16,384 token（实测） |
+| 输入模态 | 纯文本，不支持图片附件 |
+| 工具调用 | 支持 |
+| 流式 | 支持，思考内容在 `reasoning_content` |
+
+模型走 Kado 的 OpenAI Chat Completions。Magpie 负责调用统计，以及其他客户端协议（Anthropic Messages、Responses、Gemini）的转换。
+
+## 配置
+
+插件没有需要手写的配置项。若要改 API 根地址或某个模型的声明，在 `~/.config/magpie/plugins.json` 的 `config` 里写，插件会保留你写的值：
+
+```json
+{
+  "plugins": [{ "spec": "github:Phoeky/magpie-kado" }],
+  "config": {
+    "provider": {
+      "kado": { "api": "https://your-proxy.example/v1" }
+    }
+  }
+}
+```
+
+## 已知限制
+
+| 项目 | 限制 |
+| --- | --- |
+| 请求体 | 2 MiB（`2,097,152` 字节），超出返回 HTTP 413 |
+| 非流式长输出 | 约 60 秒后可能被 Cloudflare 502 截断，建议使用流式 |
+| 额度查询 | Kado 不提供剩余额度接口，用量卡片只显示规则，不显示剩余量 |
+
+## 开发
+
+```sh
+git clone https://github.com/Phoeky/magpie-kado.git
+cd magpie-kado
+npm test                 # 单元测试（node --test）
+magpie plugin add .      # 把当前目录装进 Magpie 调试
+```
+
+在 Magpie 里改动生效：应用内把插件关掉再打开；终端里每条 `magpie` 命令都会重新加载目录。
+
+## License
+
+[MIT](./LICENSE)
